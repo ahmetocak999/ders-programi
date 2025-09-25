@@ -1,6 +1,12 @@
 package com.CurriculumBuilder.CurriculumBuilder.Controller;
 
 import com.CurriculumBuilder.CurriculumBuilder.DTO.ScheduleDTO;
+import com.CurriculumBuilder.CurriculumBuilder.Entity.ClassRoom;
+import com.CurriculumBuilder.CurriculumBuilder.Entity.Lesson;
+import com.CurriculumBuilder.CurriculumBuilder.Entity.Teacher;
+import com.CurriculumBuilder.CurriculumBuilder.Repo.ClassRoomRepo;
+import com.CurriculumBuilder.CurriculumBuilder.Repo.LessonRepo;
+import com.CurriculumBuilder.CurriculumBuilder.Repo.TeacherRepo;
 import com.CurriculumBuilder.CurriculumBuilder.Service.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +21,9 @@ import java.util.List;
 public class ScheduleController {
 
     private final ScheduleService scheduleService;
+    private final TeacherRepo teacherRepo;
+    private final ClassRoomRepo classRoomRepo;
+    private final LessonRepo lessonRepo;
 
     @GetMapping("/getAllSchedules")
     public ResponseEntity<List<ScheduleDTO>> getAllSchedules() {
@@ -37,8 +46,13 @@ public class ScheduleController {
     public ResponseEntity<List<ScheduleDTO>> generateSchedule(
             @RequestParam(defaultValue = "false") boolean saveToDb) {
 
-        List<ScheduleDTO> schedules = scheduleService.generateSchedule(saveToDb);
+        List<Teacher> teachers = teacherRepo.findAll();
+        List<ClassRoom> classRooms = classRoomRepo.findAll();
+        List<Lesson> lessons = lessonRepo.findAll();
+
+        List<ScheduleDTO> schedules = scheduleService.generateSchedule(teachers, classRooms, lessons, saveToDb);
         return ResponseEntity.ok(schedules);
     }
+
 
 }
